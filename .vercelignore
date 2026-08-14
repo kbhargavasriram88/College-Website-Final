@@ -1,0 +1,10 @@
+.git
+.venv
+backend/.venv
+backend/venv
+__pycache__
+backend/__pycache__
+.vscode
+.sixth
+ai
+*.pyc
