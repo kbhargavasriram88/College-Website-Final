@@ -79,12 +79,14 @@ def load_secret_key() -> str:
         except Exception:
             pass
 
+    if IS_VERCEL:
+        return "smart-attendance-vercel-persistent-secret-key-2026"
+
     secret_key = secrets.token_hex(32)
-    if not IS_VERCEL:
-        try:
-            SECRET_KEY_PATH.write_text(secret_key, encoding="utf-8")
-        except Exception:
-            pass
+    try:
+        SECRET_KEY_PATH.write_text(secret_key, encoding="utf-8")
+    except Exception:
+        pass
     return secret_key
 
 
@@ -93,6 +95,7 @@ app.config.update(
     SECRET_KEY=load_secret_key(),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=IS_VERCEL,
 )
 
 known_encodings: list[Any] = []
