@@ -13,6 +13,7 @@ from PIL import Image  # type: ignore
 from pathlib import Path
 from typing import Any, Callable, TypeVar, cast
 
+import urllib.parse
 from flask import Flask, abort, jsonify, redirect, request, send_from_directory, session  # type: ignore
 from werkzeug.security import check_password_hash, generate_password_hash  # type: ignore
 
@@ -1282,7 +1283,8 @@ def grade_submission(submission_id: int) -> Any:
 
 @app.get("/<path:path>")
 def serve_site(path: str) -> Any:
-    requested_path = normalize_text(path).replace("\\", "/")
+    decoded_path = urllib.parse.unquote(path)
+    requested_path = normalize_text(decoded_path).replace("\\", "/")
     if not requested_path:
         return redirect_for_session()
 
@@ -1292,6 +1294,10 @@ def serve_site(path: str) -> Any:
     absolute_path = SITE_DIR / requested_path
     if not absolute_path.exists() or not absolute_path.is_file():
         abort(404)
+
+    ext = absolute_path.suffix.lower()
+    if ext in {".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".csv"}:
+        return send_from_directory(SITE_DIR, requested_path)
 
     current_role = normalize_key(session.get("role"))
     if requested_path.startswith("teacher_final/") and current_role != "teacher":
